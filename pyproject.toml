@@ -1,0 +1,32 @@
+[project]
+name = "resume-genie"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "jayant13042004", email = "jayantvjagtap2004@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi>=0.168.3",
+    "google-genai>=3.12.0",
+    "grok>=6.2",
+    "langchain>=1.7.0",
+    "langchain-community>=0.4.2",
+    "langchain-google-genai>=4.6.0",
+    "langchain-groq>=1.2.1",
+    "pydantic>=2.14.4",
+    "pypdf>=7.4.2",
+    "python-dotenv>=1.2.4",
+    "python-multipart>=0.0.37",
+    "rich>=15.0.0",
+    "streamlit>=1.68.0",
+    "uvicorn[standard]>=0.58.0",
+]
+
+[project.scripts]
+resume-genie = "resume_genie:main"
+
+[build-system]
+requires = ["uv_build>=0.13.5,<0.14.0"]
+build-backend = "uv_build"
