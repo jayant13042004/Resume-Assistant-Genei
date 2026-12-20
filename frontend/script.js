@@ -4,7 +4,9 @@
 ========================================= */
 
 const API_BASE = (
-  window.RESUME_GENIE_API_URL || "https://resume-assistant-api-p3zw.onrender.com/"
+  window.RESUME_GENIE_API_URL ||
+  "https://resume-assistant-api-p3zw.onrender.com"
+  // "http://127.0.0.1:8000"
 ).replace(/\/$/, "");
 
 let resume = null;
@@ -23,22 +25,37 @@ const info = {
     "Resume Scorer",
     "Get an honest, detailed evaluation of your resume and discover where you can improve."
   ],
-
   ats: [
     "ATS Checker",
     "Understand how well your resume matches your target job."
   ],
-
   cover: [
     "Cover Letter Generator",
     "Create a personalized cover letter based on your actual experience."
   ],
-
   chat: [
     "Career Advisor",
     "Get personalized career guidance and professional advice."
   ]
 };
+
+
+/* =========================================
+   API CREDENTIALS
+========================================= */
+
+function getCredentials() {
+  const provider = $("aiProvider").value;
+  const apiKey = $("apiKey").value.trim();
+
+  if (!apiKey) {
+    alert("Please enter your " + (provider === "gemini" ? "Gemini" : "Groq") + " API key.");
+    $("apiKey").focus();
+    return null;
+  }
+
+  return { provider, api_key: apiKey };
+}
 
 
 /* =========================================
@@ -51,7 +68,6 @@ marked.setOptions({
 });
 
 function renderMarkdown(text) {
-
   const html = marked.parse(text || "");
 
   return DOMPurify.sanitize(html, {
@@ -62,13 +78,11 @@ function renderMarkdown(text) {
 }
 
 function renderOutput(element, text) {
-
   element.innerHTML = `
     <div class="markdown-body">
       ${renderMarkdown(text)}
     </div>
   `;
-
 }
 
 
@@ -77,11 +91,9 @@ function renderOutput(element, text) {
 ========================================= */
 
 function refreshIcons() {
-
   if (window.lucide) {
     lucide.createIcons();
   }
-
 }
 
 refreshIcons();
@@ -92,9 +104,7 @@ refreshIcons();
 ========================================= */
 
 document.querySelectorAll(".nav-item").forEach(button => {
-
   button.addEventListener("click", () => {
-
     const page = button.dataset.page;
 
     document.querySelectorAll(".nav-item").forEach(item => {
@@ -115,9 +125,7 @@ document.querySelectorAll(".nav-item").forEach(button => {
       top: 0,
       behavior: "smooth"
     });
-
   });
-
 });
 
 
@@ -129,12 +137,9 @@ const resumeInput = $("resumeFile");
 const uploadCard = $("uploadCard");
 
 resumeInput.addEventListener("change", () => {
-
   const file = resumeInput.files[0];
 
-  if (!file) {
-    return;
-  }
+  if (!file) return;
 
   if (
     file.type !== "application/pdf" &&
@@ -148,20 +153,16 @@ resumeInput.addEventListener("change", () => {
   }
 
   resume = file;
-
   updateUploadUI();
-
 });
 
 
 function updateUploadUI() {
-
   const heading = $("uploadHeading");
   const description = $("uploadDescription");
   const status = $("fileStatus");
 
   if (resume) {
-
     heading.textContent = "Resume uploaded";
     description.textContent = "Ready for AI analysis";
 
@@ -169,9 +170,7 @@ function updateUploadUI() {
       <i data-lucide="file-check"></i>
       <span>${escapeHTML(resume.name)}</span>
     `;
-
   } else {
-
     heading.textContent = "Upload your resume";
     description.textContent = "PDF format · Click or drag & drop";
 
@@ -179,16 +178,13 @@ function updateUploadUI() {
       <i data-lucide="file-text"></i>
       <span>No file selected</span>
     `;
-
   }
 
   refreshIcons();
-
 }
 
 
 function escapeHTML(value) {
-
   return String(value).replace(/[&<>"']/g, char => ({
     "&": "&amp;",
     "<": "&lt;",
@@ -196,7 +192,6 @@ function escapeHTML(value) {
     '"': "&quot;",
     "'": "&#039;"
   })[char]);
-
 }
 
 
@@ -204,20 +199,16 @@ uploadCard.addEventListener("click", () => {
   resumeInput.click();
 });
 
-
 uploadCard.addEventListener("dragover", event => {
   event.preventDefault();
   uploadCard.classList.add("dragging");
 });
 
-
 uploadCard.addEventListener("dragleave", () => {
   uploadCard.classList.remove("dragging");
 });
 
-
 uploadCard.addEventListener("drop", event => {
-
   event.preventDefault();
   uploadCard.classList.remove("dragging");
 
@@ -238,7 +229,6 @@ uploadCard.addEventListener("drop", event => {
 
   resumeInput.files = transfer.files;
   resumeInput.dispatchEvent(new Event("change"));
-
 });
 
 
@@ -247,9 +237,7 @@ uploadCard.addEventListener("drop", event => {
 ========================================= */
 
 function checkResume() {
-
   if (!resume) {
-
     alert("Please upload your resume PDF first.");
 
     uploadCard.scrollIntoView({
@@ -258,11 +246,9 @@ function checkResume() {
     });
 
     return false;
-
   }
 
   return true;
-
 }
 
 
@@ -271,7 +257,6 @@ function checkResume() {
 ========================================= */
 
 function showLoading(element, message) {
-
   element.classList.remove("hidden");
 
   element.innerHTML = `
@@ -280,7 +265,6 @@ function showLoading(element, message) {
       <span>${escapeHTML(message)}</span>
     </div>
   `;
-
 }
 
 
@@ -289,8 +273,10 @@ function showLoading(element, message) {
 ========================================= */
 
 async function stream(endpoint, fields, output, button) {
-
   if (!checkResume()) return;
+
+  const credentials = getCredentials();
+  if (!credentials) return;
 
   showLoading(output, "Analyzing your information...");
 
@@ -306,26 +292,25 @@ async function stream(endpoint, fields, output, button) {
   const formData = new FormData();
 
   formData.append("resume", resume);
+  formData.append("provider", credentials.provider);
+  formData.append("api_key", credentials.api_key);
 
   Object.entries(fields).forEach(([key, value]) => {
     formData.append(key, value);
   });
 
   try {
-
     const response = await fetch(API_BASE + endpoint, {
       method: "POST",
       body: formData
     });
 
     if (!response.ok) {
-
       const data = await response.json().catch(() => ({}));
 
       throw new Error(
         data.detail || `Request failed (${response.status})`
       );
-
     }
 
     if (!response.body) {
@@ -337,14 +322,12 @@ async function stream(endpoint, fields, output, button) {
     `;
 
     const markdownContainer = output.querySelector(".markdown-body");
-
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
 
     let fullText = "";
 
     while (true) {
-
       const { value, done } = await reader.read();
 
       if (done) break;
@@ -354,11 +337,9 @@ async function stream(endpoint, fields, output, button) {
       });
 
       markdownContainer.innerHTML = renderMarkdown(fullText);
-
     }
 
     fullText += decoder.decode();
-
     markdownContainer.innerHTML = renderMarkdown(fullText);
 
     if (!fullText.trim()) {
@@ -366,26 +347,22 @@ async function stream(endpoint, fields, output, button) {
     }
 
   } catch (error) {
-
     output.innerHTML = `
       <div class="markdown-body">
         <h3>Something went wrong</h3>
         <p>${escapeHTML(error.message)}</p>
-        <p>Please check your backend and try again.</p>
+        <p>Please check your API key, provider and backend, then try again.</p>
       </div>
     `;
 
     console.error("API error:", error);
 
   } finally {
-
     button.disabled = false;
     button.innerHTML = originalHTML;
 
     refreshIcons();
-
   }
-
 }
 
 
@@ -394,14 +371,12 @@ async function stream(endpoint, fields, output, button) {
 ========================================= */
 
 $("scoreBtn").addEventListener("click", () => {
-
   stream(
     "/api/resume-score",
     {},
     $("scoreOut"),
     $("scoreBtn")
   );
-
 });
 
 
@@ -410,7 +385,6 @@ $("scoreBtn").addEventListener("click", () => {
 ========================================= */
 
 $("atsBtn").addEventListener("click", () => {
-
   const jobDescription = $("atsJob").value.trim();
 
   if (!jobDescription) {
@@ -427,7 +401,6 @@ $("atsBtn").addEventListener("click", () => {
     $("atsOut"),
     $("atsBtn")
   );
-
 });
 
 
@@ -436,7 +409,6 @@ $("atsBtn").addEventListener("click", () => {
 ========================================= */
 
 $("coverBtn").addEventListener("click", () => {
-
   const jobDescription = $("coverJob").value.trim();
 
   if (!jobDescription) {
@@ -453,7 +425,6 @@ $("coverBtn").addEventListener("click", () => {
     $("coverOut"),
     $("coverBtn")
   );
-
 });
 
 
@@ -461,14 +432,11 @@ $("coverBtn").addEventListener("click", () => {
    CHAT MESSAGE HELPERS
 ========================================= */
 
-function addMessage(text, role, streaming = false) {
-
+function addMessage(text, role) {
   const row = document.createElement("div");
-
   row.className = `message-row ${role}-row`;
 
   const avatar = document.createElement("div");
-
   avatar.className = "message-avatar";
 
   avatar.innerHTML = role === "assistant"
@@ -476,11 +444,9 @@ function addMessage(text, role, streaming = false) {
     : '<i data-lucide="user-round"></i>';
 
   const bubble = document.createElement("div");
-
   bubble.className = `bubble ${role}`;
 
   if (role === "assistant") {
-
     bubble.innerHTML = `
       <div class="message-sender">AI CAREER ADVISOR</div>
       <div class="markdown-body"></div>
@@ -490,28 +456,22 @@ function addMessage(text, role, streaming = false) {
       bubble.querySelector(".markdown-body").innerHTML =
         renderMarkdown(text);
     }
-
   } else {
-
     bubble.innerHTML = `
       <div class="message-sender">YOU</div>
       <div class="user-message-text"></div>
     `;
 
     bubble.querySelector(".user-message-text").textContent = text;
-
   }
 
   row.append(avatar, bubble);
-
   $("messages").appendChild(row);
 
   refreshIcons();
-
   $("messages").scrollTop = $("messages").scrollHeight;
 
   return bubble;
-
 }
 
 
@@ -520,7 +480,6 @@ function addMessage(text, role, streaming = false) {
 ========================================= */
 
 $("chatForm").addEventListener("submit", async event => {
-
   event.preventDefault();
 
   if (isChatting) return;
@@ -528,8 +487,10 @@ $("chatForm").addEventListener("submit", async event => {
   const question = $("chatInput").value.trim();
 
   if (!question) return;
-
   if (!checkResume()) return;
+
+  const credentials = getCredentials();
+  if (!credentials) return;
 
   isChatting = true;
 
@@ -538,9 +499,7 @@ $("chatForm").addEventListener("submit", async event => {
   addMessage(question, "user");
 
   const output = addMessage("", "assistant");
-
   const markdownContainer = output.querySelector(".markdown-body");
-
   const sendButton = $("chatForm").querySelector("button");
 
   sendButton.disabled = true;
@@ -550,9 +509,10 @@ $("chatForm").addEventListener("submit", async event => {
   formData.append("resume", resume);
   formData.append("question", question);
   formData.append("history", JSON.stringify(history));
+  formData.append("provider", credentials.provider);
+  formData.append("api_key", credentials.api_key);
 
   try {
-
     const response = await fetch(
       API_BASE + "/api/career-chat",
       {
@@ -562,13 +522,11 @@ $("chatForm").addEventListener("submit", async event => {
     );
 
     if (!response.ok) {
-
       const data = await response.json().catch(() => ({}));
 
       throw new Error(
         data.detail || `Request failed (${response.status})`
       );
-
     }
 
     if (!response.body) {
@@ -581,7 +539,6 @@ $("chatForm").addEventListener("submit", async event => {
     let answer = "";
 
     while (true) {
-
       const { value, done } = await reader.read();
 
       if (done) break;
@@ -591,13 +548,10 @@ $("chatForm").addEventListener("submit", async event => {
       });
 
       markdownContainer.innerHTML = renderMarkdown(answer);
-
       $("messages").scrollTop = $("messages").scrollHeight;
-
     }
 
     answer += decoder.decode();
-
     markdownContainer.innerHTML = renderMarkdown(answer);
 
     if (!answer.trim()) {
@@ -616,7 +570,6 @@ $("chatForm").addEventListener("submit", async event => {
     );
 
   } catch (error) {
-
     markdownContainer.innerHTML = `
       <h3>Unable to respond</h3>
       <p>${escapeHTML(error.message)}</p>
@@ -625,17 +578,13 @@ $("chatForm").addEventListener("submit", async event => {
     console.error("Chat error:", error);
 
   } finally {
-
     isChatting = false;
 
     sendButton.disabled = false;
 
     $("chatInput").focus();
-
     $("messages").scrollTop = $("messages").scrollHeight;
-
   }
-
 });
 
 

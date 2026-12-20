@@ -14,6 +14,42 @@
 
   <link rel="stylesheet" href="style.css">
 
+  <style>
+    .api-settings {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .api-settings select,
+    .api-settings input {
+      min-width: 0;
+      height: 38px;
+      padding: 0 10px;
+      border: 1px solid #dce1eb;
+      border-radius: 8px;
+      background: #fff;
+      color: #202638;
+      font: inherit;
+      font-size: 13px;
+    }
+
+    .api-settings input {
+      width: 190px;
+    }
+
+    @media (max-width: 760px) {
+      .api-settings {
+        flex-wrap: wrap;
+      }
+
+      .api-settings input {
+        width: 145px;
+      }
+    }
+  </style>
+
+
   <!-- Markdown rendering and HTML sanitization -->
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
@@ -138,6 +174,23 @@
       <div class="topbar-right">
         <div class="ai-status">
           <span class="status-dot"></span>
+
+          <div class="api-settings">
+            <select id="aiProvider" aria-label="AI provider">
+              <option value="gemini">Gemini</option>
+              <option value="groq">Groq</option>
+            </select>
+
+            <input
+              id="apiKey"
+              type="password"
+              placeholder="Enter your API key"
+              autocomplete="off"
+              spellcheck="false"
+              aria-label="Your AI API key"
+            />
+          </div>
+
           AI POWERED
         </div>
         <div class="avatar">
