@@ -4,7 +4,7 @@
 ========================================= */
 
 const API_BASE = (
-  window.RESUME_GENIE_API_URL || "http://localhost:8000"
+  window.RESUME_GENIE_API_URL || "https://resume-assistant-api-p3zw.onrender.com/"
 ).replace(/\/$/, "");
 
 let resume = null;
