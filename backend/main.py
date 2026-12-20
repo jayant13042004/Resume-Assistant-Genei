@@ -29,7 +29,6 @@ def gemini(model, temperature):
 def career_llm():
     return gemini("gemini-3.5-flash-lite", .5).with_fallbacks([
         gemini("gemini-3.1-flash-lite", .5),
-        ChatGroq(model="openai/gpt-oss-120b", temperature=.5)
     ])
 
 async def get_resume(upload: UploadFile):
@@ -73,7 +72,7 @@ def health(): return {"status": "ok", "service": "Resume Genie API"}
 @app.post("/api/resume-score")
 async def resume_score(resume: UploadFile = File(...)):
     text = await get_resume(resume)
-    chain = make_chain(SCORER, "Analyze this resume:\n\n{context}", ChatGroq(model="openai/gpt-oss-120b", temperature=.2))
+    chain = make_chain(SCORER, "Analyze this resume:\n\n{context}", ChatGoogleGenerativeAI(model="gemini-3.1-flash-lite", temperature=.2))
     return StreamingResponse(chunks(chain, {"context": text}), media_type="text/plain; charset=utf-8")
 
 @app.post("/api/ats-check")
