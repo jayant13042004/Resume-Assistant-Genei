@@ -1,4 +1,5 @@
 from langchain_groq import ChatGroq
+from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_core.output_parsers import StrOutputParser
@@ -8,8 +9,9 @@ from rich import print
 
 load_dotenv()
 
-llm = ChatGroq(
-    model="openai/gpt-oss-120b"
+llm = ChatGoogleGenerativeAI(
+    model="gemini-3.5-flash-lite",
+    temperature=0.2
 )
 
 resume_path = "data/Jayant_Jagtap_Data_Scientist.pdf"
