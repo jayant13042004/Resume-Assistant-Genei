@@ -11,18 +11,21 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from fastapi.middleware.cors import CORSMiddleware
 
 load_dotenv()
+
 app = FastAPI(title="Resume Genie API")
-origins = [x.strip() for x in os.getenv("FRONTEND_ORIGINS", "http://localhost:5500").split(",") if x.strip()]
+
+origins = [
+    "http://localhost:5500",
+    "https://resume-assistant-genei-frontend.vercel.app"
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "https://resume-assistant-genei-frontend.vercel.app/"
-    ],
+    allow_origins=origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
 def gemini(model, temperature):
     return ChatGoogleGenerativeAI(model=model, temperature=temperature)
 
