@@ -1,11 +1,16 @@
 # Resume Genie – AI-Powered Career Intelligence Platform
 
+**Live Demo:** [Resume Genie](https://resume-assistant-genei-frontend.vercel.app/)
+
 Resume Genie is an AI-powered career assistant that helps job seekers evaluate their resumes, understand their compatibility with job descriptions, generate personalized cover letters, and receive contextual career guidance.
 
 Built using **Python, FastAPI, LangChain, Google Gemini, Groq, and Streamlit**, the project combines LLM-powered analysis with PDF processing and real-time response streaming.
 
+The application supports **Bring Your Own Key (BYOK)**, allowing users to select an AI provider and use their own API credentials instead of relying on shared application credentials.
+
 The application provides two interfaces:
-- **Web Application:** A modern frontend built with HTML, CSS, and JavaScript, powered by a FastAPI backend.
+
+- **Web Application:** A frontend built with HTML, CSS, and JavaScript, powered by a FastAPI backend.
 - **Streamlit Application:** An alternative Python-based interface available through the root-level `app.py`.
 
 ---
@@ -13,6 +18,7 @@ The application provides two interfaces:
 ## Features
 
 ### 1. Resume Scorer
+
 Get an in-depth evaluation of your resume and identify areas that need improvement.
 
 - Overall resume assessment and scoring.
@@ -23,6 +29,7 @@ Get an in-depth evaluation of your resume and identify areas that need improveme
 - Suggestions for suitable job roles.
 
 ### 2. ATS Compatibility Checker
+
 Evaluate how well your resume aligns with a specific job description.
 
 - Compare resume content against job requirements.
@@ -32,6 +39,7 @@ Evaluate how well your resume aligns with a specific job description.
 - Generate recommendations to improve job-specific compatibility.
 
 ### 3. AI Cover Letter Generator
+
 Generate personalized cover letters using your actual resume information and a target job description.
 
 - Context-aware content generation.
@@ -40,6 +48,7 @@ Generate personalized cover letters using your actual resume information and a t
 - Personalized professional writing.
 
 ### 4. Career Guidance Chatbot
+
 An interactive AI career advisor that understands your resume and provides contextual guidance.
 
 - Resume-aware conversations.
@@ -49,8 +58,18 @@ An interactive AI career advisor that understands your resume and provides conte
 - Job search and professional development advice.
 - Conversation history support.
 
-### 5. Multiple Interfaces
-Resume Genie supports two ways to interact with the application:
+### 5. Bring Your Own Key (BYOK)
+
+Users can connect their own AI provider credentials.
+
+- Support for Google Gemini and Groq.
+- Provider selection through the web interface.
+- User-supplied API credentials for AI requests.
+- No dependency on a shared application-level AI API key.
+
+### 6. Multiple Interfaces
+
+Resume Genie supports two ways to interact with the application.
 
 | Interface | Technology | Entry Point |
 |---|---|---|
@@ -68,7 +87,7 @@ Resume Genie supports two ways to interact with the application:
 | Frontend | HTML5, CSS3, Vanilla JavaScript |
 | Alternative UI | Streamlit |
 | LLM Integration | LangChain |
-| AI Models | Google Gemini, Groq |
+| AI Providers | Google Gemini, Groq |
 | Document Processing | PDF text extraction |
 | API Communication | REST APIs, HTTP, Fetch API |
 | Response Handling | Streaming HTTP responses |
@@ -84,59 +103,61 @@ The project supports two application workflows.
 ### Web Application Architecture
 
 ```text
-              USER
-                |
-                v
-       HTML / CSS / JavaScript
-                |
-                v
-          FastAPI Backend
-                |
-        +-------+-------+
-        |               |
-        v               v
-   PDF Processing   API Endpoints
-                        |
-                        v
-                  LangChain
-                        |
-                +-------+-------+
-                |               |
-                v               v
-           Google Gemini      Groq
-                |               |
-                +-------+-------+
-                        |
-                        v
-               Generated Response
-                        |
-                        v
-                Stream to Frontend
+                    USER
+                      |
+                      v
+             HTML / CSS / JavaScript
+                      |
+                      v
+                FastAPI Backend
+                      |
+              +-------+-------+
+              |               |
+              v               v
+         PDF Processing   API Endpoints
+                              |
+                              v
+                         LangChain
+                              |
+                     +--------+--------+
+                     |                 |
+                     v                 v
+                Google Gemini        Groq
+                     |                 |
+                     +--------+--------+
+                              |
+                              v
+                     Generated Response
+                              |
+                              v
+                      Stream to Frontend
 ```
+
+Users provide their selected provider and API credentials through the web interface. The backend uses these credentials to communicate with the selected AI provider.
 
 ### Streamlit Architecture
 
 ```text
-             USER
-               |
-               v
-        Streamlit Interface
-               |
-               v
-       Python Application
-               |
-               v
-         AI Processing
-               |
-        +------+------+
-        |             |
-        v             v
-      Gemini         Groq
-        |             |
-        +------+------+
-               |
-               v
-       Display AI Response
+                    USER
+                      |
+                      v
+              Streamlit Interface
+                      |
+                      v
+               Python Application
+                      |
+                      v
+                 AI Processing
+                      |
+               +------+------+
+               |             |
+               v             v
+             Gemini         Groq
+               |             |
+               +------+------+
+                      |
+                      v
+                Display Response
 ```
 
 ---
@@ -166,9 +187,9 @@ resume-genie/
 **Directory overview:**
 
 - `frontend/`: Web application interface and client-side functionality.
-- `backend/`: FastAPI application, PDF processing, LLM chains and API endpoints.
+- `backend/`: FastAPI application, PDF processing, LLM integration, and API endpoints.
 - `app.py`: Alternative Streamlit implementation.
-- `.env.example`: Template for configuring API credentials.
+- `.env.example`: Template for configuring environment variables.
 
 ---
 
@@ -178,11 +199,10 @@ resume-genie/
 
 Make sure you have the following installed:
 
-- Python 3.10 or later (use a version compatible with your dependencies).
+- Python 3.10 or later (compatible with project dependencies).
 - pip.
 - Git.
-- Google Gemini API key.
-- Groq API key.
+- A Google Gemini API key or Groq API key for using the corresponding provider.
 
 ### 1. Clone the Repository
 
@@ -230,13 +250,15 @@ pip install -r requirements.txt
 
 Create a `.env` file inside the `backend/` directory.
 
-Copy the contents of `.env.example` and configure your API credentials:
+Copy the contents of `.env.example` and configure the environment variables required by your backend deployment and local setup.
+
+Example:
 
 ```env
-GOOGLE_API_KEY=your_google_api_key
-GROQ_API_KEY=your_groq_api_key
 FRONTEND_ORIGINS=http://localhost:5500
 ```
+
+AI provider API keys are supplied by users through the web application when using BYOK.
 
 Never commit your actual `.env` file or expose API credentials publicly.
 
@@ -250,8 +272,8 @@ uvicorn main:app --reload --port 8000
 
 The backend will be available at:
 
-- API: http://localhost:8000
-- Interactive API Documentation: http://localhost:8000/docs
+- API: `http://localhost:8000`
+- Interactive API Documentation: `http://localhost:8000/docs`
 
 ### 5. Start the Web Application
 
@@ -269,9 +291,11 @@ python -m http.server 5500
 
 Open the application:
 
+```text
 http://localhost:5500
+```
 
-Upload a PDF resume and start using the available career intelligence tools.
+Select an AI provider, provide your API key, upload a PDF resume, and start using the available career intelligence tools.
 
 ---
 
@@ -285,7 +309,7 @@ From the project root:
 pip install -r backend/requirements.txt
 ```
 
-Configure the required environment variables in `backend/.env`.
+Configure the environment variables required by the Streamlit implementation.
 
 Run:
 
@@ -295,7 +319,9 @@ streamlit run app.py
 
 Streamlit will provide a local URL, usually:
 
+```text
 http://localhost:8501
+```
 
 The Streamlit application is an alternative interface; the FastAPI web application does not need to be running for it unless its implementation explicitly calls the backend.
 
@@ -303,7 +329,7 @@ The Streamlit application is an alternative interface; the FastAPI web applicati
 
 ## Deployment
 
-The web application can be deployed using separate hosting services for the frontend and backend.
+The web application is deployed using separate hosting services for the frontend and backend.
 
 ### Backend – Render
 
@@ -319,11 +345,7 @@ The web application can be deployed using separate hosting services for the fron
 | Build Command | `pip install -r requirements.txt` |
 | Start Command | `uvicorn main:app --host 0.0.0.0 --port $PORT` |
 
-5. Add the required environment variables:
-   - `GOOGLE_API_KEY`
-   - `GROQ_API_KEY`
-   - `FRONTEND_ORIGINS`
-
+5. Configure the required environment variables, including `FRONTEND_ORIGINS`.
 6. Deploy the backend and verify its health endpoint.
 
 ### Frontend – Vercel
@@ -333,21 +355,26 @@ The web application can be deployed using separate hosting services for the fron
 3. Set the root directory to `frontend`.
 4. Select `Other` as the framework preset.
 5. Configure the output directory as `.`.
-6. Update the API base URL in `frontend/script.js` to point to your deployed backend.
+6. Configure the API base URL in `frontend/script.js` to point to your deployed backend.
 7. Deploy the application.
 
 Update `FRONTEND_ORIGINS` on Render with your actual Vercel domain.
+
+### Live Application
+
+**Frontend:** [https://resume-assistant-genei-frontend.vercel.app/](https://resume-assistant-genei-frontend.vercel.app/)
 
 ---
 
 ## Important Notes
 
 - **PDF Support:** The application currently processes text-based PDF resumes. Scanned PDFs requiring OCR are not supported unless OCR is added separately.
-- **API Credentials:** Valid Google Gemini and Groq API credentials are required for the corresponding model integrations.
-- **Model Availability:** Model identifiers and availability depend on the provider and API account.
-- **Streaming:** The web application streams generated responses to provide incremental output. Provider fallback after a response stream has started may not be reliable.
+- **API Credentials:** Users need a valid Google Gemini or Groq API key to use the corresponding provider.
+- **Model Availability:** Model identifiers and availability depend on the provider and the user's API account.
+- **Streaming:** The web application streams generated responses to provide incremental output.
+- **API Key Handling:** The BYOK workflow uses credentials supplied by the user. Avoid storing API keys persistently or exposing them in logs.
 - **Resume Privacy:** The application processes uploaded resumes for individual requests. The current implementation does not provide persistent resume storage. Review hosting and logging configurations before handling sensitive documents publicly.
-- **API Limits:** Requests are subject to the rate limits and usage quotas of the configured AI providers.
+- **API Limits:** Requests are subject to the rate limits and usage quotas of the selected AI provider.
 
 ---
 
